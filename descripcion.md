@@ -1,7 +1,7 @@
 Implementación – Robot Sigue-Línea con ESP32 + MQTT
 ---------------------------------------------------
 
-🔌 Comunicación Arduino ↔ ESP32 (Puerto Serie)
+Comunicación Arduino ↔ ESP32 (Puerto Serie)
 
 En mi implementación, la comunicación entre el Arduino y el ESP32 es bidireccional por puerto serie, utilizando un protocolo textual muy simple basado en tramas:
 
@@ -10,7 +10,7 @@ En mi implementación, la comunicación entre el Arduino y el ESP32 es bidirecci
 - No uso binario ni JSON en el puerto serie — solo texto simple.
 
 Ejemplos reales del protocolo usado:
-
+```cpp
 {CONNECT}*
 {CONNECTED}*
 {START_LAP}*
@@ -18,7 +18,7 @@ Ejemplos reales del protocolo usado:
 {OBSTACLE_DETECTED:23}*
 {LINE_LOST}*
 {END_LAP:20000}*
-
+```
 El ESP32 llama a readFrame() e interpreta los mensajes.
 El Arduino monta los mensajes usando Serial.print("{...}*").
 No bloqueo el código con delays salvo micro-delays muy pequeños.
@@ -54,28 +54,29 @@ Uso el servidor indicado:
 193.147.79.118:21883
 
 El ESP32 publica JSON en el topic:
-
+```cpp
 /SETR/2025/3/
-
+```
 Todos los JSON incluyen los campos obligatorios:
-
+```cpp
 "team_name": "Isaac"
 "id": "3"
 "action": "..."
-
+```
 Campos extra cuando aplica (tiempo, distancia, valor).
 La publicación se hace mediante Adafruit_MQTT_Publish.
 
 ---------------------------------------------------
-🚗 Control Sigue-Línea (sin PID)
+Control Sigue-Línea (sin PID)
 
 No uso PID.
 Mi control es 100% basado en umbrales y estados lógicos.
 
 Umbrales utilizados:
+```cpp
 - LINE_THRESHOLD = 450
 - LINE_MIDDLE_VALUE = 180
-
+```
 Lógica aplicada:
 
 - Si el sensor central ve negro → avanza recto.
@@ -84,16 +85,16 @@ Lógica aplicada:
 - Si no detecta línea en ninguno → modo búsqueda.
 
 Esto se hace mediante:
-
+```cpp
 setMotors(FORWARD, FORWARD);
 setMotors(TURN, STOP);
 setMotors(STOP, TURN);
 setMotors(MINI_TURN, FORWARD);
-
+```
 Sin control dinámico, solo PWM fijo.
 
 ---------------------------------------------------
-🔴 LED RGB de estado
+LED RGB de estado
 
 Uso un WS2812:
 - Azul: esperando conexión con ESP32
@@ -101,22 +102,22 @@ Uso un WS2812:
 - Rojo: fuera de línea
 
 ---------------------------------------------------
-👀 Sensores IR (estadística requerida)
+Sensores IR (estadística requerida)
 
 Durante toda la vuelta cuento dos estadísticas:
 - lineCount → veces con línea detectada
 - noLineCount → veces sin línea
 
 Al final calculo:
-
+```cpp
 visible % = (lineCount / (lineCount + noLineCount)) * 100.0
-
+```
 Y envío este mensaje MQTT:
-
+```cpp
 {"team_name":"Isaac","id":"3","action":"VISIBLE_LINE","value":92.4}
-
+```
 ---------------------------------------------------
-🌀 Búsqueda de línea (OPCIONAL implementado)
+Búsqueda de línea (OPCIONAL implementado)
 
 Cuando pierdo la línea:
 - Envío {LINE_LOST}*
@@ -131,17 +132,17 @@ Si la encuentro:
 Si pasan 5 segundos sin éxito → me detengo.
 
 ---------------------------------------------------
-🛰️ PING obligatorio cada 4s
+PING obligatorio cada 4s
 
 Implementado usando millis() sin bloquear:
-
+```cpp
 {PING:12345}*
-
+```
 Donde 12345 es el tiempo en ms desde START_LAP.
 Esto demuestra liveness y estado del robot.
 
 ---------------------------------------------------
-📡 Ultrasonido HC-SR04 (medición real continua)
+Ultrasonido HC-SR04 (medición real continua)
 
 Uso medición periódica:
 - Frecuencia 20 Hz → cada 50 ms
@@ -155,7 +156,7 @@ Formato enviado:
 {"action":"OBSTACLE_DETECTED","distance":23}
 
 ---------------------------------------------------
-🛑 Parada entre 5–8 cm (obligatorio)
+Parada entre 5–8 cm (obligatorio)
 
 Cuando el obstáculo está entre 5 y 8 cm:
 - Paro motores
@@ -165,10 +166,11 @@ Cuando el obstáculo está entre 5 y 8 cm:
 - Envío END_LAP con tiempo
 
 ---------------------------------------------------
-⏱️ Mensaje de fin de vuelta
+Mensaje de fin de vuelta
 
 Solo se envía una vez:
 
+```cpp
 {END_LAP:ms}*
 
 ms = millis() - time_start
@@ -176,3 +178,4 @@ ms = millis() - time_start
 Ese JSON lo publica el ESP como:
 
 {"action":"END_LAP","time":20876}
+```
