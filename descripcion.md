@@ -142,7 +142,7 @@ Donde 12345 es el tiempo en ms desde START_LAP.
 Esto demuestra liveness y estado del robot.
 
 ---------------------------------------------------
-Ultrasonido HC-SR04 (medición real continua)
+Ultrasonido (medición real continua)
 
 Uso medición periódica:
 - Frecuencia 20 Hz → cada 50 ms
@@ -153,7 +153,10 @@ No spameo: máx. 1 msg cada 200 ms o si cambia ≥ 1 cm
 
 Formato enviado:
 
+```cpp
 {"action":"OBSTACLE_DETECTED","distance":23}
+```
+Aunque esto para el examen no sirve para ir probando tu codigo es una buena opción
 
 ---------------------------------------------------
 Parada entre 5–8 cm (obligatorio)
