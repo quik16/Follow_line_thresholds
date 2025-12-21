@@ -11,6 +11,8 @@ No uso binario ni JSON en el puerto serie — solo texto simple.
 
 📌 Ejemplos reales del protocolo usado:
 
+```cpp
+
 {CONNECT}*
 {CONNECTED}*
 {START_LAP}*
@@ -18,6 +20,7 @@ No uso binario ni JSON en el puerto serie — solo texto simple.
 {OBSTACLE_DETECTED:23}*
 {LINE_LOST}*
 {END_LAP:20000}*
+```
 
 
 El ESP32 llama a readFrame() e interpreta los mensajes.
