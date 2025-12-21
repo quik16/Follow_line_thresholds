@@ -108,3 +108,102 @@ setMotors(MINI_TURN, FORWARD);
 
 
 Sin control dinámico, solo PWM fijo.
+
+🔴 LED RGB de estado
+
+Uso un WS2812:
+
+Azul: esperando conexión con ESP32
+
+Verde: línea detectada
+
+Rojo: fuera de línea
+
+No lo uso para obstáculos.
+
+👀 Sensores IR (estadística requerida)
+
+Durante toda la vuelta cuento dos estadísticas:
+
+lineCount → veces con línea detectada
+
+noLineCount → veces sin línea
+
+Al final calculo:
+
+visible % = (lineCount / (lineCount + noLineCount)) * 100.0
+
+
+Y envío este mensaje MQTT:
+
+{"team_name":"Isaac","id":"3","action":"VISIBLE_LINE","value":92.4}
+
+🌀 Búsqueda de línea (OPCIONAL implementado)
+
+Cuando pierdo la línea:
+
+Envío {LINE_LOST}*
+
+Envío {INIT_LINE_SEARCH}*
+
+Guardo la última dirección vista (izq/der)
+
+Giro hacia ese lado con velocidad SEARCH_SPEED
+
+Si la encuentro:
+
+Envío {STOP_LINE_SEARCH}*
+
+Envío {LINE_FOUND}*
+
+Si pasan 5 segundos sin éxito → me detengo.
+
+🛰️ PING obligatorio cada 4s
+
+Implementado usando millis() sin bloquear:
+
+{PING:12345}*
+
+
+Donde 12345 es el tiempo en ms desde START_LAP.
+Esto demuestra liveness y estado del robot.
+
+📡 Ultrasonido HC-SR04 (medición real continua)
+
+Uso medición periódica:
+
+Frecuencia 20 Hz → cada 50 ms
+
+Si detecto distancia ≤ 50 cm → envío OBSTACLE_DETECTED
+
+No spameo: máx. 1 msg cada 200 ms o si cambia ≥ 1 cm
+
+Formato enviado:
+
+{"action":"OBSTACLE_DETECTED","distance":23}
+
+Parada entre 5–8 cm (obligatorio)
+
+Cuando el obstáculo está entre 5 y 8 cm:
+
+Paro motores
+
+Deshabilito STBY
+
+Tomo una medición final parado
+
+Envío OBSTACLE_DETECTED final con distancia exacta
+
+Envío END_LAP con tiempo
+
+⏱️ Mensaje de fin de vuelta
+
+Solo se envía una vez:
+
+Formato {END_LAP:ms}*
+
+ms = millis() - time_start
+
+Ese JSON lo publica el ESP como:
+
+{"action":"END_LAP","time":20876}
