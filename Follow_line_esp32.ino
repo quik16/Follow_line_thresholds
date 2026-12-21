@@ -7,11 +7,11 @@
 static const char* WIFI_SSID = "quik";
 static const char* WIFI_PASS = "contrasena";  // NO publiques credenciales
 
-#define MQTT_SERVER   "193.147.79.118"
+#define MQTT_SERVER   "193.147.79.117"
 #define MQTT_PORT     21883
 
 static const char* TEAM_NAME = "Isaac";
-static const char* TEAM_ID   = "3";
+static const char* TEAM_ID   = "21";
 
 // TOPIC obligatorio
 static const char* MQTT_TOPIC = "/SETR/2025/3/";
